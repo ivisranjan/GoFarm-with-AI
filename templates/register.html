@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FarmWise – Register</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root { --green:#2d6a4f; --green-light:#52b788; --gold:#d4a017; --cream:#fdf6e3; --dark:#1a2e1a; --text:#2c3e2c; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; min-height:100vh; background:var(--dark); display:flex; overflow:hidden; }
+  .left-panel {
+    flex:1; background:linear-gradient(135deg,#1a2e1a 0%,#2d6a4f 50%,#1b4332 100%);
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    padding:60px; position:relative; overflow:hidden;
+  }
+  .left-panel::before {
+    content:''; position:absolute; width:400px; height:400px;
+    background:radial-gradient(circle,rgba(82,183,136,0.15) 0%,transparent 70%);
+    top:50%; left:50%; transform:translate(-50%,-50%);
+    animation:pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.2)} }
+  .logo-area { text-align:center; z-index:2; }
+  .logo-icon { font-size:70px; display:block; margin-bottom:16px; animation:float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .logo-title { font-family:'Playfair Display',serif; font-size:48px; font-weight:900; color:#fff; }
+  .logo-title span { color:var(--gold); }
+  .logo-sub { color:rgba(255,255,255,0.6); font-size:14px; margin-top:10px; letter-spacing:3px; text-transform:uppercase; }
+  .benefit-card { background:rgba(255,255,255,0.08); border-radius:16px; padding:24px; margin-top:40px; z-index:2; }
+  .benefit-card h3 { color:var(--gold); font-size:14px; letter-spacing:2px; text-transform:uppercase; margin-bottom:16px; }
+  .benefit { display:flex; align-items:center; gap:12px; color:rgba(255,255,255,0.8); font-size:14px; margin-bottom:12px; }
+  .check { color:var(--green-light); font-size:16px; }
+  .right-panel { width:520px; background:var(--cream); display:flex; flex-direction:column; justify-content:center; padding:50px; position:relative; overflow-y:auto; }
+  .right-panel::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,var(--green),var(--green-light),var(--gold)); }
+  .form-header { margin-bottom:30px; }
+  .form-header h2 { font-family:'Playfair Display',serif; font-size:30px; color:var(--dark); }
+  .form-header p { color:#666; margin-top:6px; font-size:14px; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .form-group { margin-bottom:20px; }
+  label { display:block; font-size:12px; font-weight:600; color:var(--text); margin-bottom:7px; text-transform:uppercase; letter-spacing:1px; }
+  input[type=text], input[type=email], input[type=password] {
+    width:100%; padding:13px 16px; border:2px solid #e0ddd5; border-radius:12px;
+    font-family:'DM Sans',sans-serif; font-size:15px; color:var(--dark);
+    background:#fff; transition:all 0.3s; outline:none;
+  }
+  input:focus { border-color:var(--green-light); box-shadow:0 0 0 3px rgba(82,183,136,0.12); }
+  .password-strength { margin-top:6px; }
+  .strength-bar { height:4px; border-radius:2px; background:#e0ddd5; margin-bottom:4px; overflow:hidden; }
+  .strength-fill { height:100%; border-radius:2px; transition:width 0.3s; width:0; }
+  .strength-text { font-size:11px; color:#888; }
+  .btn-register { width:100%; padding:16px; background:linear-gradient(135deg,var(--green),var(--green-light)); color:#fff; border:none; border-radius:12px; font-family:'DM Sans',sans-serif; font-size:16px; font-weight:600; cursor:pointer; transition:all 0.3s; margin-top:4px; }
+  .btn-register:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(45,106,79,0.4); }
+  .btn-register.loading { pointer-events:none; opacity:0.8; }
+  .login-link { text-align:center; font-size:14px; color:#666; margin-top:20px; }
+  .login-link a { color:var(--green); font-weight:600; text-decoration:none; }
+  .error-msg { background:#fef2f2; color:#dc2626; border-radius:10px; padding:12px 16px; font-size:14px; margin-bottom:16px; border:1px solid #fecaca; display:none; }
+  .success-msg { background:#f0fdf4; color:var(--green); border-radius:10px; padding:12px 16px; font-size:14px; margin-bottom:16px; border:1px solid #bbf7d0; display:none; }
+  @media(max-width:768px) { .left-panel{display:none} .right-panel{width:100%; padding:30px 20px} .form-row{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="left-panel">
+  <div class="logo-area">
+    <span class="logo-icon">🌾</span>
+    <div class="logo-title">Farm<span>Wise</span></div>
+    <div class="logo-sub">Join 10,000+ Smart Farmers</div>
+  </div>
+  <div class="benefit-card">
+    <h3>What you get</h3>
+    <div class="benefit"><span class="check">✓</span>AI-powered breed recommendations</div>
+    <div class="benefit"><span class="check">✓</span>Government subsidy finder</div>
+    <div class="benefit"><span class="check">✓</span>Instant loan eligibility check</div>
+    <div class="benefit"><span class="check">✓</span>Buy & sell animals marketplace</div>
+    <div class="benefit"><span class="check">✓</span>Annual profit calculator</div>
+    <div class="benefit"><span class="check">✓</span>Death compensation guide</div>
+  </div>
+</div>
+<div class="right-panel">
+  <div class="form-header">
+    <h2>Create Account</h2>
+    <p>Start your smart farming journey today</p>
+  </div>
+  <div class="error-msg" id="errorMsg"></div>
+  <div class="success-msg" id="successMsg"></div>
+  <form id="registerForm">
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="username" placeholder="Your full name" required/>
+    </div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="email" placeholder="your@email.com" required/>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Min 6 characters" required oninput="checkStrength(this.value)"/>
+        <div class="password-strength">
+          <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+          <div class="strength-text" id="strengthText">Enter password</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" id="confirm_password" placeholder="Repeat password" required/>
+      </div>
+    </div>
+    <button type="submit" class="btn-register" id="regBtn">Create My Account →</button>
+  </form>
+  <div class="login-link">Already have an account? <a href="/login">Login here</a></div>
+</div>
+<script>
+function checkStrength(val) {
+  const fill = document.getElementById('strengthFill');
+  const text = document.getElementById('strengthText');
+  let score = 0;
+  if(val.length >= 6) score++;
+  if(val.length >= 10) score++;
+  if(/[A-Z]/.test(val)) score++;
+  if(/[0-9]/.test(val)) score++;
+  if(/[^A-Za-z0-9]/.test(val)) score++;
+  const colors = ['#ef4444','#f97316','#eab308','#22c55e','#16a34a'];
+  const labels = ['Very Weak','Weak','Fair','Strong','Very Strong'];
+  fill.style.width = (score*20)+'%';
+  fill.style.background = colors[score-1] || '#e0ddd5';
+  text.textContent = labels[score-1] || 'Enter password';
+}
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('regBtn');
+  const err = document.getElementById('errorMsg');
+  const suc = document.getElementById('successMsg');
+  err.style.display='none'; suc.style.display='none';
+  btn.textContent='Creating account...'; btn.classList.add('loading');
+  try {
+    const res = await fetch('/api/register', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        username: document.getElementById('username').value,
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value,
+        confirm_password: document.getElementById('confirm_password').value
+      })
+    });
+    const data = await res.json();
+    if(data.success) {
+      suc.textContent = data.message + ' Redirecting to login...';
+      suc.style.display='block';
+      setTimeout(() => window.location.href='/login', 1500);
+    } else {
+      err.textContent = data.error || 'Registration failed';
+      err.style.display='block';
+      btn.textContent='Create My Account →'; btn.classList.remove('loading');
+    }
+  } catch(ex) {
+    err.textContent='Connection error. Please try again.';
+    err.style.display='block';
+    btn.textContent='Create My Account →'; btn.classList.remove('loading');
+  }
+});
+</script>
+</body>
+</html>

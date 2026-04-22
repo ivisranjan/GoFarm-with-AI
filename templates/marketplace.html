@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FarmWise – Marketplace</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --green: #2d6a4f;
+        --green-light: #52b788;
+        --gold: #d4a017;
+        --cream: #fdf6e3;
+        --dark: #1a2e1a;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: #f5f2ea;
+        display: flex;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 260px;
+        background: var(--dark);
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        padding: 30px 20px;
+        z-index: 100;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-bottom: 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 30px;
+      }
+      .logo-emoji {
+        font-size: 28px;
+      }
+      .logo-text {
+        font-family: "Playfair Display", serif;
+        font-size: 22px;
+        font-weight: 900;
+        color: #fff;
+      }
+      .logo-text span {
+        color: var(--gold);
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        color: rgba(255, 255, 255, 0.65);
+        font-size: 14px;
+        text-decoration: none;
+        transition: all 0.2s;
+        margin-bottom: 4px;
+      }
+      .nav-item:hover,
+      .nav-item.active {
+        background: rgba(82, 183, 136, 0.15);
+        color: #fff;
+      }
+      .nav-item.active {
+        border-left: 3px solid var(--green-light);
+      }
+      .nav-icon {
+        font-size: 18px;
+        width: 24px;
+        text-align: center;
+      }
+      .logout-btn {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        color: rgba(255, 100, 100, 0.8);
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+        background: none;
+        width: 100%;
+      }
+      .main {
+        margin-left: 260px;
+        flex: 1;
+        padding: 40px;
+      }
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 32px;
+      }
+      .page-title {
+        font-family: "Playfair Display", serif;
+        font-size: 30px;
+        color: var(--dark);
+      }
+      .btn-sell {
+        background: linear-gradient(135deg, var(--green), var(--green-light));
+        color: #fff;
+        border: none;
+        padding: 14px 28px;
+        border-radius: 12px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      .btn-sell:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(45, 106, 79, 0.4);
+      }
+      .tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 28px;
+      }
+      .tab {
+        padding: 10px 20px;
+        border-radius: 10px;
+        border: none;
+        font-family: "DM Sans", sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: #fff;
+        color: #666;
+      }
+      .tab.active {
+        background: var(--green);
+        color: #fff;
+      }
+      .filter-bar {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+      }
+      .filter-btn {
+        padding: 8px 18px;
+        border: 2px solid #e8e4da;
+        border-radius: 20px;
+        background: #fff;
+        font-family: "DM Sans", sans-serif;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-weight: 500;
+      }
+      .filter-btn.active,
+      .filter-btn:hover {
+        border-color: var(--green);
+        background: rgba(45, 106, 79, 0.06);
+        color: var(--green);
+      }
+      .listings-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+      .listing-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        transition: all 0.3s;
+        position: relative;
+      }
+      .listing-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+      }
+      .animal-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(45, 106, 79, 0.08);
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 20px;
+        margin-bottom: 14px;
+      }
+      .listing-price {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 4px;
+      }
+      .listing-breed {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--dark);
+        margin-bottom: 6px;
+      }
+      .listing-detail {
+        font-size: 13px;
+        color: #888;
+        margin-bottom: 4px;
+      }
+      .listing-desc {
+        font-size: 13px;
+        color: #666;
+        line-height: 1.5;
+        margin: 12px 0;
+        border-top: 1px solid #f0ede6;
+        padding-top: 12px;
+      }
+      .listing-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+      }
+      .seller-info {
+        font-size: 12px;
+        color: #888;
+      }
+      .btn-contact {
+        background: linear-gradient(135deg, var(--green), var(--green-light));
+        color: #fff;
+        border: none;
+        padding: 9px 18px;
+        border-radius: 10px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-contact:hover {
+        transform: scale(1.05);
+      }
+      .btn-delete {
+        background: #fef2f2;
+        color: #dc2626;
+        border: none;
+        padding: 9px 14px;
+        border-radius: 10px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 60px;
+        color: #aaa;
+        grid-column: 1/-1;
+      }
+      .empty-icon {
+        font-size: 60px;
+        display: block;
+        margin-bottom: 16px;
+      }
+      /* Modal */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        display: none;
+        justify-content: center;
+        align-items: center;
+      }
+      .modal-overlay.open {
+        display: flex;
+      }
+      .modal {
+        background: #fff;
+        border-radius: 24px;
+        padding: 36px;
+        width: 540px;
+        max-width: 95%;
+        max-height: 90vh;
+        overflow-y: auto;
+        position: relative;
+      }
+      .modal-title {
+        font-family: "Playfair Display", serif;
+        font-size: 22px;
+        color: var(--dark);
+        margin-bottom: 24px;
+      }
+      .form-group {
+        margin-bottom: 18px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #555;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 7px;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e8e4da;
+        border-radius: 12px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 14px;
+        color: var(--dark);
+        outline: none;
+        transition: all 0.2s;
+        background: #fafaf8;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--green-light);
+      }
+      textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .btn-submit {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, var(--green), var(--green-light));
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 8px;
+      }
+      .btn-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: #f5f2ea;
+        border: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      /* Contact Modal */
+      .contact-info-box {
+        background: rgba(45, 106, 79, 0.06);
+        border-radius: 14px;
+        padding: 20px;
+        margin: 16px 0;
+      }
+      .contact-row {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 12px;
+        align-items: flex-start;
+      }
+      .contact-icon {
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+      .contact-label {
+        font-size: 11px;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .contact-value {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--dark);
+      }
+      .success-msg {
+        background: #f0fdf4;
+        color: var(--green);
+        border-radius: 10px;
+        padding: 12px;
+        font-size: 14px;
+        margin-bottom: 16px;
+        display: none;
+      }
+      .error-msg {
+        background: #fef2f2;
+        color: #dc2626;
+        border-radius: 10px;
+        padding: 12px;
+        font-size: 14px;
+        margin-bottom: 16px;
+        display: none;
+      }
+      @media (max-width: 1024px) {
+        .listings-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 768px) {
+        .sidebar {
+          display: none;
+        }
+        .main {
+          margin-left: 0;
+          padding: 20px;
+        }
+        .listings-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar">
+      <div class="logo">
+        <span class="logo-emoji">🌾</span>
+        <div class="logo-text">Farm<span>Wise</span></div>
+      </div>
+      <a href="/dashboard" class="nav-item"
+        ><span class="nav-icon">🏡</span>Dashboard</a
+      >
+      <a href="/advisor" class="nav-item"
+        ><span class="nav-icon">🤖</span>FarmAdvisor</a
+      >
+      <a href="/marketplace" class="nav-item active"
+        ><span class="nav-icon">🛒</span>Marketplace</a
+      >
+      <a href="/profile" class="nav-item"
+        ><span class="nav-icon">👤</span>My Profile</a
+      >
+      <button class="logout-btn" onclick="logout()">
+        <span class="nav-icon">🚪</span>Logout
+      </button>
+    </div>
+    <div class="main">
+      <div class="page-header">
+        <div class="page-title">🛒 Animal Marketplace</div>
+        <button class="btn-sell" onclick="openSellModal()">
+          + List Your Animal
+        </button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('browse', this)">
+          🔍 Browse Animals
+        </button>
+        <button class="tab" onclick="switchTab('my', this)">
+          📋 My Listings
+        </button>
+      </div>
+      <div class="filter-bar" id="filterBar">
+        <button class="filter-btn active" onclick="filterAnimals('', this)">
+          All Animals
+        </button>
+        <button class="filter-btn" onclick="filterAnimals('cow', this)">
+          🐄 Cow/Buffalo
+        </button>
+        <button class="filter-btn" onclick="filterAnimals('sheep', this)">
+          🐑 Sheep
+        </button>
+        <button class="filter-btn" onclick="filterAnimals('goat', this)">
+          🐐 Goat
+        </button>
+        <button class="filter-btn" onclick="filterAnimals('chicken', this)">
+          🐔 Chicken
+        </button>
+                <button class="filter-btn" onclick="filterAnimals('pig', this)">
+          🐖 Pig
+        </button>
+                <button class="filter-btn" onclick="filterAnimals('silkworm', this)">
+          🐛 SilkWorm
+        </button>
+                <button class="filter-btn" onclick="filterAnimals('fish', this)">
+          🐟 Fish
+        </button>
+      </div>
+      <div class="listings-grid" id="listingsGrid">
+        <div class="empty-state">
+          <span class="empty-icon">🔍</span>
+          <div>Loading listings...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sell Modal -->
+    <div class="modal-overlay" id="sellModal">
+      <div class="modal">
+        <button class="btn-close" onclick="closeSellModal()">✕</button>
+        <div class="modal-title">🐾 List Your Animal for Sale</div>
+        <div class="success-msg" id="sellSuccess"></div>
+        <div class="error-msg" id="sellError"></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Animal Type</label>
+            <select id="s_type">
+              <option value="cow">🐄 Cow/Buffalo</option>
+              <option value="sheep">🐑 Sheep</option>
+              <option value="goat">🐐 Goat</option>
+              <option value="chicken">🐔 Chicken</option>
+              <option value="pig">🐖 Pig</option>
+              <option value="silkworm">🐛 SilkWorm</option>
+              <option value="fish">🐟 Fish</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Breed</label>
+            <input
+              type="text"
+              id="s_breed"
+              placeholder="e.g. HF Cross, Boer, etc."
+            />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Age (Months)</label>
+            <input type="number" id="s_age" placeholder="e.g. 24" min="1" />
+          </div>
+          <div class="form-group">
+            <label>Gender</label>
+            <select id="s_gender">
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+              <option value="mixed">Mixed Lot</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Asking Price (₹)</label>
+            <input
+              type="number"
+              id="s_price"
+              placeholder="e.g. 45000"
+              min="0"
+            />
+          </div>
+          <div class="form-group">
+            <label>Location</label>
+            <input
+              type="text"
+              id="s_location"
+              placeholder="e.g. Mysore, Karnataka"
+            />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Contact Number</label>
+          <input type="text" id="s_contact" placeholder="Your mobile number" />
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea
+            id="s_desc"
+            placeholder="Vaccinated, milking capacity, health details..."
+          ></textarea>
+        </div>
+        <button class="btn-submit" onclick="submitListing()">
+          📤 Post Listing
+        </button>
+      </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div class="modal-overlay" id="contactModal">
+      <div class="modal">
+        <button class="btn-close" onclick="closeContactModal()">✕</button>
+        <div class="modal-title">📞 Seller Contact Information</div>
+        <div id="contactDetails"></div>
+        <p style="color: #888; font-size: 13px; margin-top: 16px">
+          ⚠️ Always meet in person before making any payment. Verify animal
+          health & documents.
+        </p>
+      </div>
+    </div>
+
+    <script>
+      let currentTab = "browse";
+      let currentFilter = "";
+
+      async function loadListings() {
+        const url =
+          currentTab === "my"
+            ? "/api/marketplace/my-listings"
+            : `/api/marketplace/list?type=${currentFilter}`;
+        try {
+          const res = await fetch(url);
+          const data = await res.json();
+          const animals =
+            currentTab === "my" ? data.listings || [] : data.animals || [];
+          renderListings(animals);
+        } catch (e) {
+          document.getElementById("listingsGrid").innerHTML =
+            '<div class="empty-state"><span class="empty-icon">❌</span><div>Failed to load listings</div></div>';
+        }
+      }
+
+      const icons = { cow: "🐄", sheep: "🐑", goat: "🐐", chicken: "🐔" };
+
+      function renderListings(animals) {
+        const grid = document.getElementById("listingsGrid");
+        if (!animals.length) {
+          grid.innerHTML = `<div class="empty-state"><span class="empty-icon">${currentTab === "my" ? "📋" : "🔍"}</span><div>${currentTab === "my" ? 'You have no listings yet. <button onclick="openSellModal()" style="color:var(--green);background:none;border:none;cursor:pointer;font-weight:600;">List your first animal!</button>' : "No animals listed in this category yet."}</div></div>`;
+          return;
+        }
+        grid.innerHTML = animals
+          .map(
+            (a) => `
+    <div class="listing-card">
+      <div class="animal-badge">${icons[a.animal_type] || "🐾"} ${(a.animal_type || "").toUpperCase()}</div>
+      <div class="listing-price">₹${(a.price || 0).toLocaleString("en-IN")}</div>
+      <div class="listing-breed">${a.breed || "Unknown Breed"}</div>
+      <div class="listing-detail">📅 Age: ${a.age_months || 0} months &nbsp;|&nbsp; ⚧ ${(a.gender || "").toUpperCase()}</div>
+      <div class="listing-detail">📍 ${a.location || "Location not specified"}</div>
+      ${a.description ? `<div class="listing-desc">${a.description}</div>` : ""}
+      <div class="listing-footer">
+        <div class="seller-info">👤 ${a.seller_name || "Farmer"}</div>
+        ${
+          currentTab === "my"
+            ? `<button class="btn-delete" onclick="deleteListing('${a._id}')">🗑️ Remove</button>`
+            : `<button class="btn-contact" onclick="contactSeller('${a._id}')">📞 Contact Seller</button>`
+        }
+      </div>
+    </div>`,
+          )
+          .join("");
+      }
+
+      function switchTab(tab, btn) {
+        currentTab = tab;
+        document
+          .querySelectorAll(".tab")
+          .forEach((t) => t.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("filterBar").style.display =
+          tab === "browse" ? "flex" : "none";
+        loadListings();
+      }
+
+      function filterAnimals(type, btn) {
+        currentFilter = type;
+        document
+          .querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        loadListings();
+      }
+
+      function openSellModal() {
+        document.getElementById("sellModal").classList.add("open");
+      }
+      function closeSellModal() {
+        document.getElementById("sellModal").classList.remove("open");
+      }
+      function closeContactModal() {
+        document.getElementById("contactModal").classList.remove("open");
+      }
+
+      async function submitListing() {
+        const suc = document.getElementById("sellSuccess");
+        const err = document.getElementById("sellError");
+        suc.style.display = "none";
+        err.style.display = "none";
+        const payload = {
+          animal_type: document.getElementById("s_type").value,
+          breed: document.getElementById("s_breed").value,
+          age_months: parseInt(document.getElementById("s_age").value) || 0,
+          gender: document.getElementById("s_gender").value,
+          price: parseFloat(document.getElementById("s_price").value) || 0,
+          location: document.getElementById("s_location").value,
+          contact: document.getElementById("s_contact").value,
+          description: document.getElementById("s_desc").value,
+        };
+        if (!payload.breed || !payload.price || !payload.contact) {
+          err.textContent = "Please fill breed, price and contact number.";
+          err.style.display = "block";
+          return;
+        }
+        try {
+          const res = await fetch("/api/marketplace/sell", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (data.success) {
+            suc.textContent = "✅ Listing posted successfully!";
+            suc.style.display = "block";
+            setTimeout(() => {
+              closeSellModal();
+              loadListings();
+            }, 1500);
+          } else {
+            err.textContent = data.error || "Failed to post listing.";
+            err.style.display = "block";
+          }
+        } catch (e) {
+          err.textContent = "Error posting listing.";
+          err.style.display = "block";
+        }
+      }
+
+      async function contactSeller(id) {
+        try {
+          const res = await fetch(`/api/marketplace/buy/${id}`, {
+            method: "POST",
+          });
+          const data = await res.json();
+          if (data.success) {
+            document.getElementById("contactDetails").innerHTML = `
+        <div class="contact-info-box">
+          <div class="contact-row"><span class="contact-icon">👤</span><div><div class="contact-label">Seller</div><div class="contact-value">${data.seller_name}</div></div></div>
+          <div class="contact-row"><span class="contact-icon">📞</span><div><div class="contact-label">Contact</div><div class="contact-value">${data.seller_contact}</div></div></div>
+          <div class="contact-row"><span class="contact-icon">🐾</span><div><div class="contact-label">Animal</div><div class="contact-value">${data.listing.breed} ${data.listing.animal_type}</div></div></div>
+          <div class="contact-row"><span class="contact-icon">💰</span><div><div class="contact-label">Price</div><div class="contact-value">₹${(data.listing.price || 0).toLocaleString("en-IN")}</div></div></div>
+          <div class="contact-row"><span class="contact-icon">📍</span><div><div class="contact-label">Location</div><div class="contact-value">${data.listing.location}</div></div></div>
+        </div>`;
+            document.getElementById("contactModal").classList.add("open");
+          } else {
+            alert(data.error || "Could not get seller info.");
+          }
+        } catch (e) {
+          alert("Error contacting seller.");
+        }
+      }
+
+      async function deleteListing(id) {
+        if (!confirm("Remove this listing?")) return;
+        const res = await fetch(`/api/marketplace/delete/${id}`, {
+          method: "DELETE",
+        });
+        const data = await res.json();
+        if (data.success) loadListings();
+        else alert(data.error || "Failed to delete.");
+      }
+
+      async function logout() {
+        await fetch("/api/logout", { method: "POST" });
+        window.location.href = "/login";
+      }
+
+      loadListings();
+    </script>
+  </body>
+</html>

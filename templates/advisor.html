@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FarmWise – FarmAdvisor</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <style>
+      :root {
+        --green: #2d6a4f;
+        --green-light: #52b788;
+        --gold: #d4a017;
+        --cream: #fdf6e3;
+        --dark: #1a2e1a;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: #f5f2ea;
+        display: flex;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 260px;
+        background: var(--dark);
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        padding: 30px 20px;
+        z-index: 100;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-bottom: 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 30px;
+      }
+      .logo-emoji {
+        font-size: 28px;
+      }
+      .logo-text {
+        font-family: "Playfair Display", serif;
+        font-size: 22px;
+        font-weight: 900;
+        color: #fff;
+      }
+      .logo-text span {
+        color: var(--gold);
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        color: rgba(255, 255, 255, 0.65);
+        font-size: 14px;
+        text-decoration: none;
+        transition: all 0.2s;
+        margin-bottom: 4px;
+      }
+      .nav-item:hover,
+      .nav-item.active {
+        background: rgba(82, 183, 136, 0.15);
+        color: #fff;
+      }
+      .nav-item.active {
+        border-left: 3px solid var(--green-light);
+      }
+      .nav-icon {
+        font-size: 18px;
+        width: 24px;
+        text-align: center;
+      }
+      .logout-btn {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        color: rgba(255, 100, 100, 0.8);
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+        background: none;
+        width: 100%;
+      }
+      .logout-btn:hover {
+        background: rgba(255, 100, 100, 0.1);
+      }
+      .main {
+        margin-left: 260px;
+        flex: 1;
+        padding: 40px;
+      }
+      .page-header {
+        margin-bottom: 32px;
+      }
+      .page-title {
+        font-family: "Playfair Display", serif;
+        font-size: 30px;
+        color: var(--dark);
+      }
+      .page-sub {
+        color: #888;
+        margin-top: 6px;
+        font-size: 15px;
+      }
+      .input-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 36px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+        margin-bottom: 28px;
+      }
+      .card-title {
+        font-family: "Playfair Display", serif;
+        font-size: 20px;
+        color: var(--dark);
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #555;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      input[type="number"],
+      input[type="text"],
+      select {
+        padding: 13px 16px;
+        border: 2px solid #e8e4da;
+        border-radius: 12px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 15px;
+        color: var(--dark);
+        background: #fafaf8;
+        transition: all 0.3s;
+        outline: none;
+        -webkit-appearance: none;
+      }
+      input:focus,
+      select:focus {
+        border-color: var(--green-light);
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(82, 183, 136, 0.1);
+      }
+      .animal-selector {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .animal-btn {
+        padding: 20px 12px;
+        border: 2px solid #e8e4da;
+        border-radius: 16px;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.2s;
+        background: #fafaf8;
+        font-family: "DM Sans", sans-serif;
+      }
+      .animal-btn:hover {
+        border-color: var(--green-light);
+        background: #f0fdf4;
+      }
+      .animal-btn.selected {
+        border-color: var(--green);
+        background: linear-gradient(
+          135deg,
+          rgba(45, 106, 79, 0.05),
+          rgba(82, 183, 136, 0.1)
+        );
+        box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.1);
+      }
+      .animal-btn .animal-emoji {
+        font-size: 36px;
+        display: block;
+        margin-bottom: 8px;
+      }
+      .animal-btn .animal-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--dark);
+      }
+      .btn-analyze {
+        width: 100%;
+        padding: 18px;
+        background: linear-gradient(135deg, var(--green), var(--green-light));
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 20px;
+        letter-spacing: 0.5px;
+      }
+      .btn-analyze:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(45, 106, 79, 0.4);
+      }
+      .btn-analyze:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .loading-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 60px;
+        text-align: center;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+        display: none;
+      }
+      .loader {
+        width: 60px;
+        height: 60px;
+        border: 4px solid #e8e4da;
+        border-top-color: var(--green);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: 0 auto 20px;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .results-area {
+        display: none;
+      }
+      .verdict-card {
+        border-radius: 20px;
+        padding: 28px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+      .verdict-card.best {
+        background: linear-gradient(135deg, #1b4332, #2d6a4f);
+        color: #fff;
+      }
+      .verdict-icon {
+        font-size: 56px;
+      }
+      .verdict-title {
+        font-family: "Playfair Display", serif;
+        font-size: 26px;
+        margin-bottom: 6px;
+      }
+      .verdict-sub {
+        opacity: 0.8;
+        font-size: 15px;
+      }
+      .profit-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .profit-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 22px;
+        text-align: center;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      }
+      .profit-label {
+        font-size: 12px;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+      }
+      .profit-value {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--dark);
+      }
+      .profit-value.green {
+        color: var(--green);
+      }
+      .profit-value.gold {
+        color: var(--gold);
+      }
+      .results-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 24px;
+      }
+      .result-section {
+        background: #fff;
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+      }
+      .section-head {
+        font-family: "Playfair Display", serif;
+        font-size: 18px;
+        color: var(--dark);
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .breed-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 0;
+        border-bottom: 1px solid #f0ede6;
+      }
+      .breed-item:last-child {
+        border-bottom: none;
+      }
+      .breed-rank {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .breed-rank.r1 {
+        background: var(--gold);
+        color: #fff;
+      }
+      .breed-rank.r2 {
+        background: #9ca3af;
+        color: #fff;
+      }
+      .breed-rank.r3 {
+        background: #cd7f32;
+        color: #fff;
+      }
+      .breed-rank.rn {
+        background: #e8e4da;
+        color: #666;
+      }
+      .breed-info {
+        flex: 1;
+      }
+      .breed-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--dark);
+      }
+      .breed-sub {
+        font-size: 12px;
+        color: #888;
+        margin-top: 2px;
+      }
+      .breed-profit {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--green);
+      }
+      .scheme-item {
+        padding: 14px;
+        background: #f9f8f5;
+        border-radius: 12px;
+        margin-bottom: 10px;
+      }
+      .scheme-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--dark);
+        margin-bottom: 4px;
+      }
+      .scheme-amount {
+        font-size: 13px;
+        color: var(--green);
+        margin-bottom: 6px;
+      }
+      .scheme-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+        color: var(--green);
+        text-decoration: none;
+        background: rgba(45, 106, 79, 0.08);
+        padding: 4px 10px;
+        border-radius: 20px;
+      }
+      .scheme-link:hover {
+        background: rgba(45, 106, 79, 0.15);
+      }
+      .ai-card {
+        background: linear-gradient(135deg, #1b4332, #2d6a4f);
+        border-radius: 20px;
+        padding: 30px;
+        color: #fff;
+        margin-bottom: 24px;
+      }
+      .ai-title {
+        font-family: "Playfair Display", serif;
+        font-size: 20px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .ai-text {
+        line-height: 1.8;
+        font-size: 14px;
+        opacity: 0.9;
+        white-space: pre-line;
+      }
+      .compensation-card {
+        background: linear-gradient(135deg, #7b2d00, #c45c26);
+        border-radius: 20px;
+        padding: 28px;
+        color: #fff;
+        margin-bottom: 24px;
+      }
+      .comp-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-top: 16px;
+      }
+      .comp-item {
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .comp-label {
+        font-size: 11px;
+        opacity: 0.7;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 6px;
+      }
+      .comp-value {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .chart-container {
+        background: #fff;
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+        margin-bottom: 24px;
+      }
+      .full-width {
+        grid-column: 1/-1;
+      }
+      @media (max-width: 1024px) {
+        .results-grid {
+          grid-template-columns: 1fr;
+        }
+        .form-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 768px) {
+        .sidebar {
+          display: none;
+        }
+        .main {
+          margin-left: 0;
+          padding: 20px;
+        }
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .animal-selector {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .profit-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar">
+      <div class="logo">
+        <span class="logo-emoji">🌾</span>
+        <div class="logo-text">Farm<span>Wise</span></div>
+      </div>
+      <a href="/dashboard" class="nav-item"
+        ><span class="nav-icon">🏡</span>Dashboard</a
+      >
+      <a href="/advisor" class="nav-item active"
+        ><span class="nav-icon">🤖</span>FarmAdvisor</a
+      >
+      <a href="/marketplace" class="nav-item"
+        ><span class="nav-icon">🛒</span>Marketplace</a
+      >
+      <a href="/profile" class="nav-item"
+        ><span class="nav-icon">👤</span>My Profile</a
+      >
+      <button class="logout-btn" onclick="logout()">
+        <span class="nav-icon">🚪</span>Logout
+      </button>
+    </div>
+    <div class="main">
+      <div class="page-header">
+        <div class="page-title">🤖 FarmFarming Advisor</div>
+        <div class="page-sub">
+          Enter your details to get breed recommendations, subsidies, loans &
+          profit estimates
+        </div>
+      </div>
+
+      <div class="input-card">
+        <div class="card-title">🐾 Select Your Animal</div>
+        <div class="animal-selector">
+          <button
+            class="animal-btn selected"
+            onclick="selectAnimal('cow', this)"
+          >
+            <span class="animal-emoji">🐄</span
+            ><span class="animal-name">Cow / Buffalo</span>
+          </button>
+          <button class="animal-btn" onclick="selectAnimal('sheep', this)">
+            <span class="animal-emoji">🐑</span
+            ><span class="animal-name">Sheep</span>
+          </button>
+          <button class="animal-btn" onclick="selectAnimal('goat', this)">
+            <span class="animal-emoji">🐐</span
+            ><span class="animal-name">Goat</span>
+          </button>
+          <button class="animal-btn" onclick="selectAnimal('chicken', this)">
+            <span class="animal-emoji">🐔</span
+            ><span class="animal-name">Chicken/Poultry</span>
+          </button>
+          <button class="animal-btn" onclick="selectAnimal('pig', this)">
+            <span class="animal-emoji">🐖</span
+            ><span class="animal-name">Pig</span>
+          </button>
+          <button class="animal-btn" onclick="selectAnimal('silkworm', this)">
+            <span class="animal-emoji">🐛</span
+            ><span class="animal-name">SilkWorm</span>
+          </button>
+          <button class="animal-btn" onclick="selectAnimal('fish', this)">
+            <span class="animal-emoji">🐟</span
+            ><span class="animal-name">Fish</span>
+          </button>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Land Size (Acres)</label>
+            <input
+              type="number"
+              id="land_size"
+              value="2"
+              min="0.1"
+              step="0.1"
+              placeholder="e.g. 2.5"
+            />
+          </div>
+          <div class="form-group">
+            <label>Investment Amount (₹)</label>
+            <input
+              type="number"
+              id="investment"
+              value="100000"
+              min="5000"
+              step="1000"
+              placeholder="e.g. 100000"
+            />
+          </div>
+          <div class="form-group">
+            <label>Location (State / District)</label>
+            <input
+              type="text"
+              id="location"
+              value="Karnataka"
+              placeholder="e.g. Karnataka"
+            />
+          </div>
+          <div class="form-group">
+            <label>State (for state schemes)</label>
+            <select id="state">
+              <option value="">Select State</option>
+              <option value="karnataka">Karnataka</option>
+              <option value="tamil_nadu">Tamil Nadu</option>
+              <option value="andhra_pradesh">Andhra Pradesh</option>
+              <option value="maharashtra">Maharashtra</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-analyze" id="analyzeBtn" onclick="runAnalysis()">
+          🔍 Analyze & Get Recommendations
+        </button>
+      </div>
+
+      <div class="loading-card" id="loadingCard">
+        <div class="loader"></div>
+        <div
+          style="
+            font-family: &quot;Playfair Display&quot;, serif;
+            font-size: 20px;
+            color: var(--dark);
+            margin-bottom: 8px;
+          "
+        >
+          Analyzing your farm profile...
+        </div>
+        <div style="color: #888; font-size: 14px">
+          Checking breeds, subsidies, loans & calculating profits
+        </div>
+      </div>
+
+      <div class="results-area" id="resultsArea">
+        <div class="verdict-card best" id="verdictCard">
+          <div class="verdict-icon" id="verdictIcon">🏆</div>
+          <div>
+            <div class="verdict-title" id="verdictTitle">Best Breed: —</div>
+            <div class="verdict-sub" id="verdictSub">Loading...</div>
+          </div>
+        </div>
+
+        <div class="profit-grid">
+          <div class="profit-card">
+            <div class="profit-label">📈 Annual Net Profit</div>
+            <div class="profit-value green" id="netProfit">₹—</div>
+          </div>
+          <div class="profit-card">
+            <div class="profit-label">📅 Monthly Income</div>
+            <div class="profit-value green" id="monthlyIncome">₹—</div>
+          </div>
+          <div class="profit-card">
+            <div class="profit-label">💰 ROI</div>
+            <div class="profit-value gold" id="roiVal">—%</div>
+          </div>
+          <div class="profit-card">
+            <div class="profit-label">🐾 Animals Count</div>
+            <div class="profit-value" id="animalCount">—</div>
+          </div>
+          <div class="profit-card">
+            <div class="profit-label">⏳ Break-Even</div>
+            <div class="profit-value" id="breakEven">— months</div>
+          </div>
+          <div class="profit-card">
+            <div class="profit-label">💸 Annual Revenue</div>
+            <div class="profit-value" id="annualRevenue">₹—</div>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <div class="section-head">📊 Breed Profit Comparison</div>
+          <canvas id="profitChart" height="100"></canvas>
+        </div>
+
+        <div class="ai-card">
+          <div class="ai-title">🤖 FarmFarming Advisory</div>
+          <div class="ai-text" id="aiAdvice">Loading Farmanalysis...</div>
+        </div>
+
+        <div class="results-grid">
+          <div class="result-section" id="subsidies">
+            <div class="section-head">🏛️ Government Subsidy Schemes</div>
+            <div id="subsidyList"></div>
+          </div>
+          <div class="result-section" id="loans">
+            <div class="section-head">🏦 Loan Schemes</div>
+            <div id="loanList"></div>
+          </div>
+        </div>
+
+        <div class="results-grid">
+          <div class="result-section">
+            <div class="section-head">🧬 All Breed Rankings</div>
+            <div id="breedList"></div>
+          </div>
+          <div class="result-section">
+            <div class="section-head">📋 State-Specific Schemes</div>
+            <div id="stateSchemesList"></div>
+          </div>
+        </div>
+
+        <div class="compensation-card" id="insurance">
+          <div class="section-head" style="color: #fff">
+            🛡️ Animal Death Compensation
+          </div>
+          <div id="compensationInfo"></div>
+        </div>
+
+        <div
+          class="result-section full-width"
+          id="aiSubsidySection"
+          style="display: none; margin-bottom: 24px"
+        >
+          <div class="section-head">🤖 FarmSubsidy Deep Analysis</div>
+          <div
+            id="aiSubsidyText"
+            style="
+              line-height: 1.8;
+              font-size: 14px;
+              color: #444;
+              white-space: pre-line;
+            "
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let selectedAnimal = "cow";
+      let profitChart = null;
+
+      function selectAnimal(type, btn) {
+        selectedAnimal = type;
+        document
+          .querySelectorAll(".animal-btn")
+          .forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+      }
+
+      async function runAnalysis() {
+        const land = parseFloat(document.getElementById("land_size").value);
+        const inv = parseFloat(document.getElementById("investment").value);
+        const loc = document.getElementById("location").value;
+        const state = document.getElementById("state").value;
+
+        if (!land || !inv || inv < 5000) {
+          alert("Please enter valid land size and investment (minimum ₹5,000)");
+          return;
+        }
+
+        document.getElementById("analyzeBtn").disabled = true;
+        document.getElementById("loadingCard").style.display = "block";
+        document.getElementById("resultsArea").style.display = "none";
+
+        try {
+          const res = await fetch("/api/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              land_size: land,
+              investment: inv,
+              location: loc,
+              animal: selectedAnimal,
+              state,
+            }),
+          });
+          const data = await res.json();
+          if (data.error) {
+            alert(data.error);
+            return;
+          }
+          renderResults(data);
+        } catch (e) {
+          alert("Analysis failed. Please try again.");
+        } finally {
+          document.getElementById("analyzeBtn").disabled = false;
+          document.getElementById("loadingCard").style.display = "none";
+        }
+      }
+
+      function fmt(n) {
+        return "₹" + (n || 0).toLocaleString("en-IN");
+      }
+
+      function renderResults(data) {
+        const est = data.best_estimate || {};
+        const icons = { cow: "🐄", sheep: "🐑", goat: "🐐", chicken: "🐔" };
+
+        // Verdict
+        document.getElementById("verdictIcon").textContent =
+          icons[data.animal] || "🐾";
+        document.getElementById("verdictTitle").textContent =
+          `Best Breed: ${data.best_breed}`;
+        document.getElementById("verdictSub").textContent =
+          `For ₹${(data.investment || 0).toLocaleString()} investment on ${data.land_size} acres in ${data.location}`;
+
+        // Profit metrics
+        document.getElementById("netProfit").textContent = fmt(est.net_profit);
+        document.getElementById("monthlyIncome").textContent = fmt(
+          est.monthly_income,
+        );
+        document.getElementById("roiVal").textContent =
+          (est.roi_percent || 0) + "%";
+        document.getElementById("animalCount").textContent =
+          (est.num_animals || 0) + " animals";
+        document.getElementById("breakEven").textContent =
+          est.break_even + " months";
+        document.getElementById("annualRevenue").textContent = fmt(
+          est.annual_revenue,
+        );
+
+        // Farmadvice
+        document.getElementById("aiAdvice").textContent =
+          data.ai_advice || "Farmadvisory not available.";
+
+        // Breed Chart
+        const breeds = (data.all_breeds || []).slice(0, 6);
+        if (profitChart) profitChart.destroy();
+        const ctx = document.getElementById("profitChart").getContext("2d");
+        profitChart = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: breeds.map((b) => b.breed),
+            datasets: [
+              {
+                label: "Annual Net Profit (₹)",
+                data: breeds.map((b) => b.net_profit),
+                backgroundColor: breeds.map((b, i) =>
+                  i === 0 ? "rgba(45,106,79,0.85)" : "rgba(82,183,136,0.5)",
+                ),
+                borderColor: breeds.map((b, i) =>
+                  i === 0 ? "#2d6a4f" : "#52b788",
+                ),
+                borderWidth: 2,
+                borderRadius: 8,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (c) => "₹" + c.raw.toLocaleString("en-IN"),
+                },
+              },
+            },
+            scales: {
+              y: {
+                ticks: { callback: (v) => "₹" + (v / 1000).toFixed(0) + "K" },
+              },
+            },
+          },
+        });
+
+        // Subsidy list
+        const subs = data.subsidies || [];
+        document.getElementById("subsidyList").innerHTML =
+          subs
+            .map(
+              (s) => `
+    <div class="scheme-item">
+      <div class="scheme-name">${s.name}</div>
+      <div class="scheme-amount">💰 ${s.amount}</div>
+      <a href="${s.url}" target="_blank" class="scheme-link">🔗 Apply Online →</a>
+    </div>`,
+            )
+            .join("") ||
+          '<p style="color:#888;font-size:14px;">No schemes found.</p>';
+
+        // Loans
+        const loans = data.loans || [];
+        document.getElementById("loanList").innerHTML =
+          loans
+            .map(
+              (l) => `
+    <div class="scheme-item">
+      <div class="scheme-name">${l.name}</div>
+      <div class="scheme-amount">🏦 ${l.amount}</div>
+      <a href="${l.url}" target="_blank" class="scheme-link">🔗 Apply Online →</a>
+    </div>`,
+            )
+            .join("") ||
+          '<p style="color:#888;font-size:14px;">No loans found.</p>';
+
+        // Breed Rankings
+        const rankClasses = ["r1", "r2", "r3"];
+        document.getElementById("breedList").innerHTML = (data.all_breeds || [])
+          .map(
+            (b, i) => `
+    <div class="breed-item">
+      <div class="breed-rank ${rankClasses[i] || "rn"}">${i + 1}</div>
+      <div class="breed-info">
+        <div class="breed-name">${b.breed}</div>
+        <div class="breed-sub">${b.num_animals} animals | ROI: ${b.roi}%</div>
+      </div>
+      <div class="breed-profit">${fmt(b.net_profit)}/yr</div>
+    </div>`,
+          )
+          .join("");
+
+        // State schemes
+        const stateS = data.state_subsidies || [];
+        document.getElementById("stateSchemesList").innerHTML = stateS
+          .map(
+            (s) => `
+    <div class="scheme-item">
+      <div class="scheme-name">📌 ${s}</div>
+    </div>`,
+          )
+          .join("");
+
+        // Compensation
+        const comp = data.compensation || {};
+        document.getElementById("compensationInfo").innerHTML = `
+    <div class="comp-grid">
+      <div class="comp-item"><div class="comp-label">Scheme</div><div class="comp-value">${comp.scheme || "N/A"}</div></div>
+      <div class="comp-item"><div class="comp-label">Compensation Amount</div><div class="comp-value">${comp.amount || "N/A"}</div></div>
+      <div class="comp-item"><div class="comp-label">Insurance Premium</div><div class="comp-value">${comp.premium || "N/A"}</div></div>
+      <div class="comp-item"><div class="comp-label">Helpline</div><div class="comp-value">${comp.helpline || "1800-180-1551"}</div></div>
+    </div>
+    ${comp.url ? `<a href="${comp.url}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;color:#fff;background:rgba(255,255,255,0.2);padding:8px 16px;border-radius:20px;text-decoration:none;font-size:13px;margin-top:14px;">🔗 Apply for Insurance</a>` : ""}`;
+
+        // FarmSubsidy
+        if (data.ai_subsidy_info) {
+          document.getElementById("aiSubsidySection").style.display = "block";
+          document.getElementById("aiSubsidyText").textContent =
+            data.ai_subsidy_info;
+        }
+
+        document.getElementById("resultsArea").style.display = "block";
+        document
+          .getElementById("resultsArea")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+
+      async function logout() {
+        await fetch("/api/logout", { method: "POST" });
+        window.location.href = "/login";
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FarmWise – Login</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --green: #2d6a4f;
+        --green-light: #52b788;
+        --gold: #d4a017;
+        --cream: #fdf6e3;
+        --dark: #1a2e1a;
+        --text: #2c3e2c;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        min-height: 100vh;
+        background: var(--dark);
+        display: flex;
+        overflow: hidden;
+      }
+      .left-panel {
+        flex: 1;
+        background: linear-gradient(
+          135deg,
+          #1a2e1a 0%,
+          #2d6a4f 50%,
+          #1b4332 100%
+        );
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 60px;
+        position: relative;
+        overflow: hidden;
+      }
+      .left-panel::before {
+        content: "";
+        position: absolute;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(
+          circle,
+          rgba(82, 183, 136, 0.15) 0%,
+          transparent 70%
+        );
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        animation: pulse 4s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: translate(-50%, -50%) scale(1);
+        }
+        50% {
+          transform: translate(-50%, -50%) scale(1.2);
+        }
+      }
+      .logo-area {
+        text-align: center;
+        z-index: 2;
+      }
+      .logo-icon {
+        font-size: 80px;
+        display: block;
+        margin-bottom: 20px;
+        animation: float 3s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+      .logo-title {
+        font-family: "Playfair Display", serif;
+        font-size: 52px;
+        font-weight: 900;
+        color: #fff;
+        line-height: 1;
+      }
+      .logo-title span {
+        color: var(--gold);
+      }
+      .logo-sub {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 16px;
+        margin-top: 12px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+      }
+      .features {
+        margin-top: 60px;
+        z-index: 2;
+      }
+      .feature {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 15px;
+        margin-bottom: 20px;
+      }
+      .feature-icon {
+        background: rgba(82, 183, 136, 0.2);
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+      }
+      .right-panel {
+        width: 480px;
+        background: var(--cream);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 60px 50px;
+        position: relative;
+      }
+      .right-panel::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(
+          90deg,
+          var(--green),
+          var(--green-light),
+          var(--gold)
+        );
+      }
+      .form-header {
+        margin-bottom: 40px;
+      }
+      .form-header h2 {
+        font-family: "Playfair Display", serif;
+        font-size: 32px;
+        color: var(--dark);
+      }
+      .form-header p {
+        color: #666;
+        margin-top: 8px;
+        font-size: 14px;
+      }
+      .form-group {
+        margin-bottom: 24px;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      input[type="email"],
+      input[type="password"] {
+        width: 100%;
+        padding: 14px 18px;
+        border: 2px solid #e0ddd5;
+        border-radius: 12px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 15px;
+        color: var(--dark);
+        background: #fff;
+        transition: all 0.3s;
+        outline: none;
+      }
+      input:focus {
+        border-color: var(--green-light);
+        box-shadow: 0 0 0 3px rgba(82, 183, 136, 0.12);
+      }
+      .btn-login {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, var(--green), var(--green-light));
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 8px;
+        position: relative;
+        overflow: hidden;
+      }
+      .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(45, 106, 79, 0.4);
+      }
+      .btn-login:active {
+        transform: translateY(0);
+      }
+      .btn-login.loading {
+        pointer-events: none;
+        opacity: 0.8;
+      }
+      .divider {
+        text-align: center;
+        color: #aaa;
+        font-size: 13px;
+        margin: 24px 0;
+        position: relative;
+      }
+      .divider::before,
+      .divider::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        width: 40%;
+        height: 1px;
+        background: #ddd;
+      }
+      .divider::before {
+        left: 0;
+      }
+      .divider::after {
+        right: 0;
+      }
+      .register-link {
+        text-align: center;
+        font-size: 14px;
+        color: #666;
+      }
+      .register-link a {
+        color: var(--green);
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .register-link a:hover {
+        color: var(--green-light);
+      }
+      .error-msg {
+        background: #fef2f2;
+        color: #dc2626;
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-size: 14px;
+        margin-bottom: 20px;
+        border: 1px solid #fecaca;
+        display: none;
+      }
+      .success-msg {
+        background: #f0fdf4;
+        color: var(--green);
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-size: 14px;
+        margin-bottom: 20px;
+        border: 1px solid #bbf7d0;
+        display: none;
+      }
+      @media (max-width: 768px) {
+        .left-panel {
+          display: none;
+        }
+        .right-panel {
+          width: 100%;
+          padding: 40px 30px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="left-panel">
+      <div class="logo-area">
+        <span class="logo-icon">🌾</span>
+        <div class="logo-title">Farm<span>Wise</span></div>
+        <div class="logo-sub">Intelligent Farming Platform</div>
+      </div>
+      <div class="features">
+        <div class="feature">
+          <div class="feature-icon">🐄</div>
+          Smart Breed Recommendations
+        </div>
+        <div class="feature">
+          <div class="feature-icon">💰</div>
+          Subsidy & Loan Finder
+        </div>
+        <div class="feature">
+          <div class="feature-icon">📊</div>
+          Profit Estimation Engine
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🛒</div>
+          Animal Marketplace
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🤖</div>
+          Farming Advisory
+        </div>
+      </div>
+    </div>
+    <div class="right-panel">
+      <div class="form-header">
+        <h2>Welcome back</h2>
+        <p>Login to your FarmWise account to continue</p>
+      </div>
+      <div class="error-msg" id="errorMsg"></div>
+      <div class="success-msg" id="successMsg"></div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input
+            type="email"
+            id="email"
+            placeholder="your@email.com"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="Enter your password"
+            required
+          />
+        </div>
+        <button type="submit" class="btn-login" id="loginBtn">
+          Login to FarmWise
+        </button>
+      </form>
+      <div class="divider">or</div>
+      <div class="register-link">
+        New to FarmWise? <a href="/register">Create an account</a>
+      </div>
+    </div>
+    <script>
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById("loginBtn");
+          const err = document.getElementById("errorMsg");
+          const suc = document.getElementById("successMsg");
+          err.style.display = "none";
+          suc.style.display = "none";
+          btn.textContent = "Logging in...";
+          btn.classList.add("loading");
+          try {
+            const res = await fetch("/api/login", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                email: document.getElementById("email").value,
+                password: document.getElementById("password").value,
+              }),
+            });
+            const data = await res.json();
+            if (data.success) {
+              suc.textContent = `Welcome back, ${data.username}! Redirecting...`;
+              suc.style.display = "block";
+              setTimeout(() => (window.location.href = "/dashboard"), 1000);
+            } else {
+              err.textContent = data.error || "Login failed";
+              err.style.display = "block";
+              btn.textContent = "Login to FarmWise";
+              btn.classList.remove("loading");
+            }
+          } catch (ex) {
+            err.textContent = "Connection error. Please try again.";
+            err.style.display = "block";
+            btn.textContent = "Login to FarmWise";
+            btn.classList.remove("loading");
+          }
+        });
+    </script>
+  </body>
+</html>

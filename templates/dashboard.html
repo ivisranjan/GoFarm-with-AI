@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FarmWise – Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --green: #2d6a4f;
+        --green-light: #52b788;
+        --gold: #d4a017;
+        --cream: #fdf6e3;
+        --dark: #1a2e1a;
+        --sidebar-bg: #1a2e1a;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: #f5f2ea;
+        display: flex;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 260px;
+        background: var(--sidebar-bg);
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        padding: 30px 20px;
+        z-index: 100;
+        border-right: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-bottom: 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 30px;
+      }
+      .logo-emoji {
+        font-size: 28px;
+      }
+      .logo-text {
+        font-family: "Playfair Display", serif;
+        font-size: 22px;
+        font-weight: 900;
+        color: #fff;
+      }
+      .logo-text span {
+        color: var(--gold);
+      }
+      .nav-section {
+        margin-bottom: 8px;
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.35);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        padding: 0 10px;
+        margin-top: 16px;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        color: rgba(255, 255, 255, 0.65);
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.2s;
+        margin-bottom: 4px;
+        cursor: pointer;
+      }
+      .nav-item:hover,
+      .nav-item.active {
+        background: rgba(82, 183, 136, 0.15);
+        color: #fff;
+      }
+      .nav-item.active {
+        border-left: 3px solid var(--green-light);
+      }
+      .nav-icon {
+        font-size: 18px;
+        width: 24px;
+        text-align: center;
+      }
+      .logout-btn {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        color: rgba(255, 100, 100, 0.8);
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+        background: none;
+        width: 100%;
+      }
+      .logout-btn:hover {
+        background: rgba(255, 100, 100, 0.1);
+        color: #ff6464;
+      }
+      .main {
+        margin-left: 260px;
+        flex: 1;
+        padding: 40px;
+      }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+      }
+      .page-title {
+        font-family: "Playfair Display", serif;
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--dark);
+      }
+      .page-title span {
+        color: var(--green);
+      }
+      .user-badge {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #fff;
+        padding: 10px 18px;
+        border-radius: 40px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      }
+      .user-avatar {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, var(--green), var(--green-light));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .user-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--dark);
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        margin-bottom: 32px;
+      }
+      .stat-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+        position: relative;
+        overflow: hidden;
+      }
+      .stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 80px;
+        height: 80px;
+        border-radius: 0 16px 0 80px;
+        opacity: 0.08;
+      }
+      .stat-card:nth-child(1)::before {
+        background: var(--green);
+      }
+      .stat-card:nth-child(2)::before {
+        background: var(--gold);
+      }
+      .stat-card:nth-child(3)::before {
+        background: #e76f51;
+      }
+      .stat-card:nth-child(4)::before {
+        background: #457b9d;
+      }
+      .stat-label {
+        font-size: 12px;
+        color: #888;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
+      }
+      .stat-value {
+        font-size: 30px;
+        font-weight: 700;
+        color: var(--dark);
+      }
+      .stat-icon {
+        font-size: 28px;
+        margin-bottom: 12px;
+      }
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+        margin-bottom: 32px;
+      }
+      .feature-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+        text-decoration: none;
+        display: block;
+      }
+      .feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+      }
+      .feature-card::after {
+        content: "→";
+        position: absolute;
+        bottom: 24px;
+        right: 24px;
+        font-size: 20px;
+        color: rgba(0, 0, 0, 0.15);
+        transition: all 0.3s;
+      }
+      .feature-card:hover::after {
+        right: 18px;
+        color: var(--green);
+      }
+      .feature-icon {
+        font-size: 40px;
+        margin-bottom: 16px;
+        display: block;
+      }
+      .feature-title {
+        font-family: "Playfair Display", serif;
+        font-size: 20px;
+        color: var(--dark);
+        margin-bottom: 8px;
+      }
+      .feature-desc {
+        font-size: 14px;
+        color: #666;
+        line-height: 1.6;
+      }
+      .quick-actions {
+        background: #fff;
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+      }
+      .section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .action-btns {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      .action-btn {
+        padding: 16px;
+        background: linear-gradient(
+          135deg,
+          rgba(45, 106, 79, 0.08),
+          rgba(82, 183, 136, 0.12)
+        );
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.2s;
+        font-family: "DM Sans", sans-serif;
+      }
+      .action-btn:hover {
+        background: linear-gradient(
+          135deg,
+          rgba(45, 106, 79, 0.15),
+          rgba(82, 183, 136, 0.2)
+        );
+        transform: translateY(-2px);
+      }
+      .action-btn-icon {
+        font-size: 24px;
+        display: block;
+        margin-bottom: 8px;
+      }
+      .action-btn-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--dark);
+      }
+      .recent-section {
+        background: #fff;
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+        margin-top: 24px;
+      }
+      .history-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 0;
+        border-bottom: 1px solid #f0ede6;
+      }
+      .history-item:last-child {
+        border-bottom: none;
+      }
+      .history-icon {
+        width: 44px;
+        height: 44px;
+        background: rgba(45, 106, 79, 0.1);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+      }
+      .history-info {
+        flex: 1;
+      }
+      .history-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--dark);
+      }
+      .history-sub {
+        font-size: 12px;
+        color: #888;
+        margin-top: 2px;
+      }
+      .history-badge {
+        background: rgba(45, 106, 79, 0.1);
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 20px;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #aaa;
+      }
+      .empty-state .empty-icon {
+        font-size: 48px;
+        display: block;
+        margin-bottom: 12px;
+      }
+      @media (max-width: 1024px) {
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .cards-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 768px) {
+        .sidebar {
+          display: none;
+        }
+        .main {
+          margin-left: 0;
+          padding: 20px;
+        }
+        .action-btns {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar">
+      <div class="logo">
+        <span class="logo-emoji">🌾</span>
+        <div class="logo-text">Farm<span>Wise</span></div>
+      </div>
+      <div class="nav-section">Main</div>
+      <a href="/dashboard" class="nav-item active"
+        ><span class="nav-icon">🏡</span>Dashboard</a
+      >
+      <a href="/advisor" class="nav-item"
+        ><span class="nav-icon">🤖</span>FarmAdvisor</a
+      >
+      <a href="/marketplace" class="nav-item"
+        ><span class="nav-icon">🛒</span>Marketplace</a
+      >
+      <div class="nav-section">Account</div>
+      <a href="/profile" class="nav-item"
+        ><span class="nav-icon">👤</span>My Profile</a
+      >
+      <button class="logout-btn" onclick="logout()">
+        <span class="nav-icon">🚪</span>Logout
+      </button>
+    </div>
+    <div class="main">
+      <div class="topbar">
+        <div class="page-title">
+          Good Day, <span id="userName">Farmer</span>! 🌱
+        </div>
+        <div class="user-badge">
+          <div class="user-avatar" id="userAvatar">F</div>
+          <span class="user-name" id="userNameBadge">Loading...</span>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🐄</div>
+          <div class="stat-label">Animals Supported</div>
+          <div class="stat-value">4</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-label">Subsidy Schemes</div>
+          <div class="stat-value">12+</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏦</div>
+          <div class="stat-label">Loan Schemes</div>
+          <div class="stat-value">8+</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🧬</div>
+          <div class="stat-label">Breeds Analyzed</div>
+          <div class="stat-value">8</div>
+        </div>
+      </div>
+      <div class="cards-grid">
+        <a href="/advisor" class="feature-card">
+          <span class="feature-icon">🤖</span>
+          <div class="feature-title">Farming Advisor</div>
+          <div class="feature-desc">
+            Get personalized breed recommendations, profit estimates, subsidy
+            finder, and AI-powered farming advice based on your land and
+            investment.
+          </div>
+        </a>
+        <a href="/marketplace" class="feature-card">
+          <span class="feature-icon">🛒</span>
+          <div class="feature-title">Animal Marketplace</div>
+          <div class="feature-desc">
+            Buy or sell Cows, Sheep, Goats, and Chickens directly with other
+            farmers. Post listings and connect with buyers across India.
+          </div>
+        </a>
+      </div>
+      <div class="quick-actions">
+        <div class="section-title">⚡ Quick Actions</div>
+        <div class="action-btns">
+          <button
+            class="action-btn"
+            onclick="window.location.href = '/advisor'"
+          >
+            <span class="action-btn-icon">📊</span>
+            <div class="action-btn-label">Check Profit</div>
+          </button>
+          <button
+            class="action-btn"
+            onclick="window.location.href = '/advisor#subsidies'"
+          >
+            <span class="action-btn-icon">🏛️</span>
+            <div class="action-btn-label">Find Subsidies</div>
+          </button>
+          <button
+            class="action-btn"
+            onclick="window.location.href = '/advisor#loans'"
+          >
+            <span class="action-btn-icon">🏦</span>
+            <div class="action-btn-label">Loan Schemes</div>
+          </button>
+          <button
+            class="action-btn"
+            onclick="window.location.href = '/marketplace'"
+          >
+            <span class="action-btn-icon">🐄</span>
+            <div class="action-btn-label">Sell Animal</div>
+          </button>
+          <button
+            class="action-btn"
+            onclick="window.location.href = '/advisor#insurance'"
+          >
+            <span class="action-btn-icon">🛡️</span>
+            <div class="action-btn-label">Insurance</div>
+          </button>
+          <button
+            class="action-btn"
+            onclick="window.location.href = '/profile'"
+          >
+            <span class="action-btn-icon">👤</span>
+            <div class="action-btn-label">My Profile</div>
+          </button>
+        </div>
+      </div>
+      <div class="recent-section">
+        <div class="section-title">📋 Recent Advisory History</div>
+        <div id="historyList">
+          <div class="empty-state">
+            <span class="empty-icon">🌱</span>
+            <div>
+              No advisory history yet.
+              <a href="/advisor" style="color: var(--green)"
+                >Start your first analysis!</a
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const uname = "{{ username }}";
+      const icons = {
+        cow: "🐄",
+        sheep: "🐑",
+        goat: "🐐",
+        chicken: "🐔",
+        pig: "🐖",
+        silkworm: "🐛",
+        fish: "🐟"
+      };
+      document.getElementById("userName").textContent = uname;
+      document.getElementById("userNameBadge").textContent = uname;
+      document.getElementById("userAvatar").textContent = uname
+        ? uname[0].toUpperCase()
+        : "F";
+
+      async function loadHistory() {
+        try {
+          const res = await fetch("/api/profile/history");
+          const data = await res.json();
+          const list = document.getElementById("historyList");
+          if (!data.history || data.history.length === 0) return;
+          list.innerHTML = data.history
+            .slice(0, 5)
+            .map(
+              (h) => `
+      <div class="history-item">
+       <div class="history-icon">${icons[h.animal] || "🐾"}</div>
+        <div class="history-info">
+          <div class="history-title">${h.animal.charAt(0).toUpperCase() + h.animal.slice(1)} Analysis – ${h.location || "India"}</div>
+          <div class="history-sub">Land: ${h.land_size} acres | Investment: ₹${(h.investment || 0).toLocaleString()} | Best: ${h.best_breed || "N/A"}</div>
+        </div>
+        <div class="history-badge">${new Date(h.timestamp).toLocaleDateString("en-IN")}</div>
+      </div>`,
+            )
+            .join("");
+        } catch (e) {}
+      }
+      loadHistory();
+
+      async function logout() {
+        await fetch("/api/logout", { method: "POST" });
+        window.location.href = "/login";
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "accuracy": 0.979,
+  "mae": 69763.48,
+  "feature_cols": [
+    "animal_encoded",
+    "land_size",
+    "investment",
+    "num_animals",
+    "breed_multiplier"
+  ],
+  "animals": [
+    "cow",
+    "sheep",
+    "goat",
+    "chicken"
+  ],
+  "training_samples": 5000,
+  "trained_at": "2026-03-27T23:51:22.071809",
+  "model_type": "GradientBoosting + RandomForest"
+}
